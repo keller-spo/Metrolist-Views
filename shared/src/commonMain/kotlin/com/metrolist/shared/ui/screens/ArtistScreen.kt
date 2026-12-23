@@ -165,6 +165,7 @@ import com.metrolist.shared.ui.components.ItemStatusBadges
 import com.metrolist.shared.ui.components.ListItemTitle
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.SectionTitle
+import com.metrolist.shared.ui.components.SongRowViews
 import com.metrolist.shared.ui.components.SubscribeConfetti
 import com.metrolist.shared.ui.components.VideoShelf
 import com.metrolist.shared.ui.components.YTGridItem
@@ -2058,8 +2059,7 @@ private fun ArtistCompactSongColumn(
                                 artistMetadata(
                                     song.album?.name?.takeIf(String::isNotBlank)
                                         ?: song.artists.displayNames().takeIf(String::isNotBlank),
-                                    song.playCountText?.withoutPlaybackCountLabel()?.takeIf(String::isNotBlank)
-                                        ?: song.duration?.let { formatDuration(it * 1000) },
+                                    song.duration?.let { formatDuration(it * 1000) },
                                 )
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 ItemStatusBadges(song)
@@ -2074,6 +2074,7 @@ private fun ArtistCompactSongColumn(
                                 }
                             }
                         }
+                        SongRowViews(song, isCurrent = isCurrent, countColor = colors.content, labelColor = colors.subtitle)
                         if (onLikeSong != null) {
                             IconButton(
                                 onClick = { onLikeSong(song) },
@@ -2157,7 +2158,6 @@ private fun ArtistSongRows(
                             onClick = { onItemClick(item) },
                             onShowMenu = { onItemLongClick(item) },
                             clickableMetadata = isSpacious,
-                            compactSongSubtitle = true,
                             isCurrent = item.id == currentSongId,
                             isPlaying = isPlaying && item.id == currentSongId,
                         )

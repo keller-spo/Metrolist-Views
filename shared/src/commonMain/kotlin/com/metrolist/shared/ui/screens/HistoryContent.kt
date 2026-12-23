@@ -417,6 +417,7 @@ fun HistoryContent(
                                         showInlineMenu = showInlineEntryMenu,
                                         editText = stringResource(Res.string.edit),
                                         deleteText = stringResource(Res.string.delete),
+                                        videoId = entry.songId,
                                     )
                                 }
                             }

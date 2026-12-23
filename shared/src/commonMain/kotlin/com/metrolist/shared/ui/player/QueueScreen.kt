@@ -162,12 +162,14 @@ import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.LocalPlayerAppColorScheme
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.ReorderMenu
+import com.metrolist.shared.ui.components.SongViews
 import com.metrolist.shared.ui.components.animateCurrentSongColors
 import com.metrolist.shared.ui.components.animatedCurrentSongArtworkShape
 import com.metrolist.shared.ui.components.currentSongSemantics
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isHiddenByAiLabel
 import com.metrolist.shared.ui.components.rememberArtworkShapeRotation
+import com.metrolist.shared.ui.components.rememberViewCount
 import com.metrolist.shared.ui.components.squareArtworkSlot
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -184,7 +186,6 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.queueVerticalBlur
 import com.metrolist.shared.utils.Logger
-import com.metrolist.shared.utils.POPULAR_VIEW_COUNT
 import com.metrolist.shared.utils.formatQueueDuration
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.delay
@@ -1587,17 +1588,12 @@ private fun TrackItem(
                 }
             }
 
-            rememberViewCount(track)?.let { viewCount ->
-                QueueTrackViews(
+            rememberViewCount(track.id.takeIf { track.hasViews }, known = track.viewCount)?.let { viewCount ->
+                SongViews(
                     viewCount = viewCount,
-                    countColor =
-                        if (viewCount >= POPULAR_VIEW_COUNT && !isActive && !isSelected && !isMoving) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            contentColor
-                        },
+                    countColor = contentColor,
                     labelColor = secondaryContentColor,
-                    modifier = Modifier.padding(start = 10.dp),
+                    highlightPopular = !isActive && !isSelected && !isMoving,
                 )
             }
 

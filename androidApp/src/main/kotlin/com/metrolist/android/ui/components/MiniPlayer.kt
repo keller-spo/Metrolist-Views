@@ -151,6 +151,7 @@ import com.metrolist.shared.ui.components.CrossfadeArtwork
 import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.MiniPlayerActions
 import com.metrolist.shared.ui.components.PlayerSheetSurface
+import com.metrolist.shared.ui.components.artistsWithViews
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLikedAsState
@@ -1130,7 +1131,11 @@ private fun ModernMiniPlayerContent(
             }
 
             Text(
-                text = currentSong.artists.displayNames().ifBlank { stringResource(Res.string.unknown_artist) },
+                text =
+                    artistsWithViews(
+                        currentSong.artists.displayNames().ifBlank { stringResource(Res.string.unknown_artist) },
+                        currentSong,
+                    ),
                 color = secondaryContentColor,
                 fontSize = 11.sp,
                 lineHeight = 14.sp,
@@ -1235,7 +1240,11 @@ private fun VintageMiniPlayerContent(
             }
 
             Text(
-                text = currentSong.artists.displayNames().ifBlank { stringResource(Res.string.unknown_artist) },
+                text =
+                    artistsWithViews(
+                        currentSong.artists.displayNames().ifBlank { stringResource(Res.string.unknown_artist) },
+                        currentSong,
+                    ),
                 color = secondaryContentColor,
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,

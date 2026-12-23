@@ -144,12 +144,14 @@ import com.metrolist.shared.ui.components.FittingText
 import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.SongRowViews
 import com.metrolist.shared.ui.components.SongThumbnailPlayingIndicator
 import com.metrolist.shared.ui.components.VideoShelf
 import com.metrolist.shared.ui.components.YTListItem
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isHiddenByAiLabel
+import com.metrolist.shared.ui.components.rememberSongWithViews
 import com.metrolist.shared.ui.components.squareArtworkSlot
 import com.metrolist.shared.ui.components.visibleRecommendations
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -711,7 +713,7 @@ private fun RecentSearchItemCard(
             overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        val subtitle = searchItemSubtitle(item, text)
+        val subtitle = searchItemSubtitle(if (item is SongItem) rememberSongWithViews(item) else item, text)
         if (subtitle.isNotEmpty()) {
             FittingText(
                 text = subtitle,
@@ -963,14 +965,16 @@ private fun SearchRecommendationRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val subtitle = quickSearchItemSubtitle(item, text)
+                // The views column already shows the count.
+                val subtitle = quickSearchItemSubtitle(if (item is SongItem) item.copy(playCountText = null) else item, text)
                 FittingText(
                     text = subtitle,
-                    compactText = if (item is SongItem) subtitle.withoutPlaybackCountLabel() else subtitle,
+                    compactText = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (item is SongItem) SongRowViews(item, Modifier.padding(end = 6.dp))
         }
     }
 }
@@ -1746,7 +1750,7 @@ private fun TopResultCard(
                                                 val suffix =
                                                     listOfNotNull(
                                                         mainItem.duration?.let { formatDuration(it * 1000) },
-                                                        mainItem.playCountText,
+                                                        rememberSongWithViews(mainItem).playCountText,
                                                     ).joinToString(" • ")
                                                 if (suffix.isNotEmpty()) {
                                                     FittingText(
@@ -1994,18 +1998,12 @@ private fun TopResultItem(
                         )
                     }
 
-                    val metadata =
-                        listOfNotNull(
-                            item.duration?.let { formatDuration(it * 1000) },
-                            item.playCountText,
-                        ).joinToString(" • ")
-
-                    if (metadata.isNotEmpty()) {
-                        val separator = if (artists.isEmpty()) "" else " • "
-                        FittingText(
-                            text = "$separator$metadata",
-                            compactText = "$separator${metadata.withoutPlaybackCountLabel()}",
+                    item.duration?.let { duration ->
+                        Text(
+                            text = "${if (artists.isEmpty()) "" else " • "}${formatDuration(duration * 1000)}",
                             style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1,
+                            softWrap = false,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -2023,6 +2021,8 @@ private fun TopResultItem(
                 }
             }
         }
+
+        if (item is SongItem) SongRowViews(item, isCurrent = isCurrentSong)
 
         IconButton(modifier = Modifier.navigationPopupSource(), onClick = onMenuClick, shapes = IconButtonDefaults.shapes()) {
             Icon(

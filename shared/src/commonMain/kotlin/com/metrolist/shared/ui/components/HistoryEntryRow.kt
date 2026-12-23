@@ -77,6 +77,7 @@ fun HistoryEntryRow(
     showInlineMenu: Boolean = true,
     editText: String = stringResource(Res.string.edit),
     deleteText: String = stringResource(Res.string.delete),
+    videoId: String? = null,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -156,6 +157,9 @@ fun HistoryEntryRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+            rememberViewCount(videoId)?.let { viewCount ->
+                SongViews(viewCount, MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (isSelectMode) {
                 Spacer(Modifier.width(8.dp))

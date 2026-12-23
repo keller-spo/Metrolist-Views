@@ -60,6 +60,7 @@ import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.GroupedListItem
 import com.metrolist.shared.ui.components.InlineSearchRow
 import com.metrolist.shared.ui.components.LazyListScrollbar
+import com.metrolist.shared.ui.components.LoadViewsWhileSorting
 import com.metrolist.shared.ui.components.OtherVersionItem
 import com.metrolist.shared.ui.components.PlaylistHeaderActions
 import com.metrolist.shared.ui.components.PlaylistOrderControls
@@ -88,6 +89,7 @@ private val AlbumSortOptions =
         PlaylistSongSort.ARTIST,
         PlaylistSongSort.DURATION,
         PlaylistSongSort.LISTENING_TIME,
+        PlaylistSongSort.VIEWS,
     )
 
 data class AlbumContentText(
@@ -167,6 +169,7 @@ fun AlbumContent(
         }
     }
     NavigationBackHandler(enabled = isSearchOpen, onBack = toggleSearch)
+    LoadViewsWhileSorting(sort.takeIf { sortAvailable }, songs)
     val playbackValues = SongMetadataState.playbackValues(sort.takeIf { sortAvailable })
     val resolvedSongs =
         remember(songs, sortAvailable, sort, sortDirection, playbackValues) {

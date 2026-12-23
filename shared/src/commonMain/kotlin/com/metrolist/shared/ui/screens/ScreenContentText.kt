@@ -87,6 +87,7 @@ import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.search_library
+import com.metrolist.shared.generated.resources.search_most_viewed
 import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.generated.resources.search_songs_artists_podcasts
 import com.metrolist.shared.generated.resources.show_less
@@ -338,6 +339,7 @@ fun playlistOrderControlsText() =
         sortLabels =
             mapOf(
                 PlaylistSongSort.ORIGINAL to stringResource(Res.string.playlist_order_original),
+                PlaylistSongSort.VIEWS to stringResource(Res.string.search_most_viewed),
                 PlaylistSongSort.DATE_ADDED to stringResource(Res.string.sort_by_create_date),
                 PlaylistSongSort.TITLE to stringResource(Res.string.title),
                 PlaylistSongSort.ARTIST to stringResource(Res.string.artist),

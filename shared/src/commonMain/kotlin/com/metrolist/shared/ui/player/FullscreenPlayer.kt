@@ -120,6 +120,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.rememberSheetBackProgress
+import com.metrolist.shared.ui.components.rememberViewCount
 import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
@@ -488,7 +489,7 @@ private fun FullscreenControlsOverlay(
                         )
                         PlayerArtistLine(
                             artists = currentSong?.artists,
-                            viewCount = rememberViewCount(currentSong),
+                            viewCount = rememberViewCount(currentSong?.takeUnless { it.isLocal || it.isUploaded }?.id, exact = true),
                             onNavigateToArtist = onNavigateToArtist,
                             style = MaterialTheme.typography.titleMedium,
                             color = Color.White.copy(alpha = 0.7f),

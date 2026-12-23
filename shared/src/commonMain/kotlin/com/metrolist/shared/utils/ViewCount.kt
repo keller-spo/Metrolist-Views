@@ -12,6 +12,8 @@ private const val BILLION = 1_000_000_000L
 private val VIEW_COUNT_REGEX = Regex("([0-9]+(?:[.,'’\\s\u00a0\u202f][0-9]+)*)(.*)")
 private val WHITESPACE_REGEX = Regex("[\\s\u00a0\u202f]+")
 
+private val RELEASE_YEAR_REGEX = Regex("[0-9]{4}")
+
 private val VIEW_COUNT_UNITS =
     buildMap {
         listOf("k", "mil", "rb", "tys", "тыс").forEach { put(it, THOUSAND) }
@@ -58,6 +60,14 @@ private fun parseViewNumber(
     return "${number.take(separator).filter(Char::isDigit)}.$fraction".toDouble()
 }
 
+/** The count YouTube sent with this song. The same field can hold a bare release year, which is not one. */
+val SongItem.knownViewCount: Long?
+    get() = playCountText?.takeUnless { it.matches(RELEASE_YEAR_REGEX) }?.let(::parseViewCount)
+
+/** Whether this song is a YouTube video whose views can be looked up. */
+val SongItem.hasViews: Boolean
+    get() = !isLocal && !isUploaded && !isUnavailable
+
 /** Compact count such as "1.3B" or "124M", rounded down like YouTube so 99.9M never reads as 100M. */
 fun formatViewCount(count: Long): String {
     val (unit, suffix) =
@@ -78,7 +88,7 @@ fun List<YTItem>.presentByViews(
     popularOnly: Boolean,
 ): List<YTItem> {
     if (!sortByViews && !popularOnly) return this
-    val counted = distinctBy(YTItem::id).map { it to (it as? SongItem)?.let { song -> parseViewCount(song.playCountText) } }
+    val counted = distinctBy(YTItem::id).map { it to (it as? SongItem)?.knownViewCount }
     val kept = if (popularOnly) counted.filter { (_, views) -> views != null && views >= POPULAR_VIEW_COUNT } else counted
     val ordered = if (sortByViews) kept.sortedByDescending { (_, views) -> views ?: -1L } else kept
     return ordered.map { (item, _) -> item }

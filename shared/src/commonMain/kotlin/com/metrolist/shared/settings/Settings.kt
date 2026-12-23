@@ -231,6 +231,7 @@ import com.metrolist.shared.constants.SleepTimerDefaultMinutesKey
 import com.metrolist.shared.constants.SliderTrackThicknessDpKey
 import com.metrolist.shared.constants.SlimNavBarKey
 import com.metrolist.shared.constants.SongShareLinkKey
+import com.metrolist.shared.constants.SongViewCountsKey
 import com.metrolist.shared.constants.SonosphereEnabledKey
 import com.metrolist.shared.constants.SonosphereTokenKey
 import com.metrolist.shared.constants.SonosphereUseNowPlayingKey
@@ -677,6 +678,7 @@ class Settings(
     var recentPlayedSearchSongsJson by preference(RecentPlayedSearchSongsJsonKey, "")
     var searchSortByViews by preference(SearchSortByViewsKey, false)
     var searchPopularOnly by preference(SearchPopularOnlyKey, false)
+    var songViewCounts by preference(SongViewCountsKey, "")
     var historyDuration by preference(30f)
     var historyPlaylistsEnabled by preference(HistoryPlaylistsEnabledKey, false)
     var ytmSync by preference(true)

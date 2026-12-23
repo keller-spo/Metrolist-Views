@@ -99,6 +99,7 @@ import com.metrolist.shared.generated.resources.song_type
 import com.metrolist.shared.generated.resources.video_type
 import com.metrolist.shared.generated.resources.view_album
 import com.metrolist.shared.generated.resources.view_artist
+import com.metrolist.shared.generated.resources.view_count_value
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
@@ -134,6 +135,7 @@ import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.ui.utils.carouselCaption
 import com.metrolist.shared.utils.formatDuration
+import com.metrolist.shared.utils.formatViewCount
 import com.metrolist.shared.utils.monthlyAudienceText
 import com.metrolist.shared.utils.withoutPlaybackCountLabel
 import org.jetbrains.compose.resources.DrawableResource
@@ -467,6 +469,8 @@ fun SongListItem(
             if (song.isPodcast) EpisodePlayedIndicator(song.id, song.duration)
         }
 
+        SongRowViews(song, isCurrent = isCurrent, countColor = contentColor, labelColor = subtitleColor)
+
         if (trailingContent != null) {
             trailingContent()
         } else {
@@ -782,6 +786,7 @@ fun YTGridItem(
                                 subtitleStyle,
                                 Modifier.weight(1f),
                                 showDuration = !showDurationBadge,
+                                views = rememberViewCount(item)?.let(::formatViewCount),
                             )
                         } else if (item is AlbumItem) {
                             val type = item.type ?: stringResource(Res.string.album_type)
@@ -836,7 +841,6 @@ fun YTListItem(
     trailingContent: @Composable (() -> Unit)? = null,
     clickableMetadata: Boolean = true,
     enabled: Boolean = !item.isUnavailable,
-    compactSongSubtitle: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
     onAlbumPlay: (() -> Unit)? = null,
 ) {
@@ -946,7 +950,7 @@ fun YTListItem(
                             clickableMetadata,
                             subtitleStyle,
                             Modifier.weight(1f),
-                            !compactSongSubtitle,
+                            showCount = false,
                             color = subtitleColor,
                             linkColor = linkColor,
                         )
@@ -1027,6 +1031,8 @@ fun YTListItem(
             if (item is EpisodeItem) EpisodePlayedIndicator(item.id, item.duration, serverProgressPercent = item.playbackProgressPercent)
         }
 
+        if (item is SongItem) SongRowViews(item, isCurrent = currentSong, countColor = contentColor, labelColor = subtitleColor)
+
         if (trailingContent != null) {
             trailingContent()
         } else if (onShowMenu != null) {
@@ -1052,10 +1058,16 @@ private fun SongSubtitle(
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     linkColor: Color = MaterialTheme.colorScheme.primary,
     showDuration: Boolean = true,
+    views: String? = null,
 ) {
+    val duration = song.duration?.takeIf { showDuration }?.let { formatDuration(it * 1000) }
     val fullSuffix =
-        song.duration?.takeIf { showDuration }?.let { formatDuration(it * 1000) } ?: song.playCountText.takeIf { showCount }.orEmpty()
-    SuffixedSubtitle(fullSuffix, fullSuffix.withoutPlaybackCountLabel(), style, color, modifier) {
+        if (views != null) {
+            listOfNotNull(duration, stringResource(Res.string.view_count_value, views)).joinToString(" • ")
+        } else {
+            duration ?: song.playCountText.takeIf { showCount }.orEmpty()
+        }
+    SuffixedSubtitle(fullSuffix, views ?: fullSuffix.withoutPlaybackCountLabel(), style, color, modifier) {
         if (song.artists.isNotEmpty()) {
             ArtistSubtitle(song.artists, onArtistClick, style = style, clickable = clickable, color = color, linkColor = linkColor)
         } else {

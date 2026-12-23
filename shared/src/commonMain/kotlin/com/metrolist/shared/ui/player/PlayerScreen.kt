@@ -259,6 +259,7 @@ import com.metrolist.shared.ui.components.playerOnAccentContentColor
 import com.metrolist.shared.ui.components.previousArtworkUrl
 import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.components.rememberTrackMarquee
+import com.metrolist.shared.ui.components.rememberViewCount
 import com.metrolist.shared.ui.components.sheetBackContent
 import com.metrolist.shared.ui.components.usesAdaptiveMonochromePlayerControls
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -2841,7 +2842,11 @@ fun PlayerScreen(
                                                     )
                                                     PlayerArtistLine(
                                                         artists = displayedSong?.artists,
-                                                        viewCount = rememberViewCount(displayedSong),
+                                                        viewCount =
+                                                            rememberViewCount(
+                                                                displayedSong?.takeUnless { it.isLocal || it.isUploaded }?.id,
+                                                                exact = true,
+                                                            ),
                                                         isExplicit = displayedSong?.isExplicit == true,
                                                         onNavigateToArtist = onNavigateToArtist,
                                                         iterations = if (LocalPlayerContentActive.current) 1 else 0,

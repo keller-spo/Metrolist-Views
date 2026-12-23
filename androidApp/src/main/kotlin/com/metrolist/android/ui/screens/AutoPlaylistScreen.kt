@@ -168,6 +168,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionFilterBar
 import com.metrolist.shared.ui.components.CollectionFilterBarText
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.LoadViewsWhileSorting
 import com.metrolist.shared.ui.components.PlaylistOrderControls
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -416,6 +417,7 @@ fun AutoPlaylistScreen(
     }
 
     val activeSort = playlistSort.takeIf { isLikedCollection || isUploadedCollection || isPodcastCollection }
+    LoadViewsWhileSorting(activeSort, songs)
     val playbackSort by rememberUpdatedState(activeSort)
     val playbackValues by rememberUpdatedState(SongMetadataState.playbackValues(activeSort))
 

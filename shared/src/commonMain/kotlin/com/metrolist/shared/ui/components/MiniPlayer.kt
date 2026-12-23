@@ -407,7 +407,7 @@ fun MiniPlayer(
                         )
 
                         Text(
-                            text = song.artists.displayNames(),
+                            text = artistsWithViews(song.artists.displayNames(), song),
                             color = secondaryContentColor,
                             fontSize = 11.sp,
                             lineHeight = 14.sp,
@@ -460,7 +460,7 @@ fun MiniPlayer(
                             modifier = marqueeModifier,
                         )
                         Text(
-                            text = song.artists.displayNames(),
+                            text = artistsWithViews(song.artists.displayNames(), song),
                             color = secondaryContentColor,
                             fontSize = 11.sp,
                             maxLines = 1,

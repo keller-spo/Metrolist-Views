@@ -70,6 +70,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionFilterBar
 import com.metrolist.shared.ui.components.CollectionSongsLoadingPlaceholder
 import com.metrolist.shared.ui.components.DownloadPlaylistFilterBar
+import com.metrolist.shared.ui.components.LoadViewsWhileSorting
 import com.metrolist.shared.ui.components.PlaylistOrderControls
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -208,6 +209,7 @@ fun StoredPlaylistContent(
     var pendingRemoval by remember(id) { mutableStateOf<Set<String>?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
     val metadataRevision by SongMetadataState.revision.collectAsState()
+    LoadViewsWhileSorting(playlistSort.takeIf { onReorderSongs != null }, songs)
     val playbackValues = SongMetadataState.playbackValues(playlistSort.takeIf { onReorderSongs != null })
     val likedSongRecency by SongLikeState.likedSongRecency.collectAsState()
     val cachedCustomOrder =

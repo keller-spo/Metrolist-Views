@@ -191,6 +191,7 @@ import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.components.playerOnAccentContentColor
 import com.metrolist.shared.ui.components.previousArtworkUrl
 import com.metrolist.shared.ui.components.rememberTrackMarquee
+import com.metrolist.shared.ui.components.rememberViewCount
 import com.metrolist.shared.ui.components.usesAdaptiveMonochromePlayerControls
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -535,7 +536,7 @@ internal fun TabletPlayerContent(
 
                             PlayerArtistLine(
                                 artists = currentSong?.artists,
-                                viewCount = rememberViewCount(currentSong),
+                                viewCount = rememberViewCount(currentSong?.takeUnless { it.isLocal || it.isUploaded }?.id, exact = true),
                                 onNavigateToArtist = onNavigateToArtist,
                                 iterations = if (LocalPlayerContentActive.current) 1 else 0,
                                 style = MaterialTheme.typography.titleMedium,
@@ -1190,7 +1191,7 @@ internal fun LandscapePlayerContent(
                 )
                 PlayerArtistLine(
                     artists = currentSong?.artists,
-                    viewCount = rememberViewCount(currentSong),
+                    viewCount = rememberViewCount(currentSong?.takeUnless { it.isLocal || it.isUploaded }?.id, exact = true),
                     isExplicit = currentSong?.isExplicit == true,
                     onNavigateToArtist = onNavigateToArtist,
                     iterations = if (LocalPlayerContentActive.current) 1 else 0,
@@ -1671,7 +1672,11 @@ internal fun LandscapePlayerContent(
                                     )
                                     PlayerArtistLine(
                                         artists = currentSong?.artists,
-                                        viewCount = rememberViewCount(currentSong),
+                                        viewCount =
+                                            rememberViewCount(
+                                                currentSong?.takeUnless { it.isLocal || it.isUploaded }?.id,
+                                                exact = true,
+                                            ),
                                         isExplicit = currentSong?.isExplicit == true,
                                         onNavigateToArtist = onNavigateToArtist,
                                         iterations = if (LocalPlayerContentActive.current) 1 else 0,

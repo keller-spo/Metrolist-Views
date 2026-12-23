@@ -36,6 +36,12 @@ jobs:
         with:
           packages: ''
 
+      # Runners make up a new debug key each time, and Android refuses updates signed with a different one.
+      - name: Use the shared debug key
+        run: |
+          mkdir -p ~/.android
+          cp .github/views/debug.keystore ~/.android/debug.keystore
+
       - name: Build APK
         run: |
           ./gradlew :androidApp:assembleStandardDebug --no-daemon --max-workers=2 \
@@ -51,4 +57,4 @@ jobs:
           python3 scripts/collect_android_apks.py androidApp/build/outputs/apk/standard/debug dist "$version" debug
           gh release create "views-$version-$RUN" dist/*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --prerelease --title "Metrolist $version with views filter (build $RUN)" \
-            --notes "Unofficial personal build. Shows views in the player and song list, and ranks search results by views."
+            --notes "Unofficial personal build. Shows views on every song, and sorts playlists and search results by views."

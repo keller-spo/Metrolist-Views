@@ -85,6 +85,7 @@ import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.expressiveMiniPlayerButtons
 import com.metrolist.shared.ui.components.PlayerSheetSurface
 import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
+import com.metrolist.shared.ui.components.artistsWithViews
 import com.metrolist.shared.ui.components.currentSongArtworkShape
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.rememberArtworkShapeRotation
@@ -305,7 +306,7 @@ fun ExpressiveMiniPlayer(
                         modifier = marquee,
                     )
                     Text(
-                        text = song.artists.displayNames(),
+                        text = artistsWithViews(song.artists.displayNames(), song),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, letterSpacing = 0.sp),
                         color = onContainer.copy(alpha = 0.7f),
                         maxLines = 1,

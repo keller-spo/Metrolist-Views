@@ -2,6 +2,7 @@ package com.metrolist.shared.model
 
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.utils.containsNormalized
+import com.metrolist.shared.utils.knownViewCount
 import com.metrolist.shared.utils.normalizeForSearch
 
 enum class PlaylistSongSort {
@@ -15,10 +16,11 @@ enum class PlaylistSongSort {
     LISTENING_TIME,
     MOST_PLAYED,
     LAST_USED,
+    VIEWS,
     ;
 
     fun directionOnSelection(current: SortDirection): SortDirection =
-        if (this == MOST_PLAYED || this == LAST_USED) SortDirection.DESCENDING else current
+        if (this == MOST_PLAYED || this == LAST_USED || this == VIEWS) SortDirection.DESCENDING else current
 }
 
 enum class SortDirection {
@@ -62,6 +64,7 @@ fun List<SongItem>.sortedForPlaylist(
         PlaylistSongSort.YEAR -> sortedForPlaylistBy(direction) { it.year }
         PlaylistSongSort.LAST_USED -> sortedForPlaylistBy(direction) { playbackValues[it.id] }
         PlaylistSongSort.MOST_PLAYED, PlaylistSongSort.LISTENING_TIME -> sortedForPlaylistBy(direction) { playbackValues[it.id] }
+        PlaylistSongSort.VIEWS -> sortedForPlaylistBy(direction) { it.knownViewCount ?: playbackValues[it.id] }
         PlaylistSongSort.ORIGINAL, PlaylistSongSort.DATE_ADDED -> this
     }
 }

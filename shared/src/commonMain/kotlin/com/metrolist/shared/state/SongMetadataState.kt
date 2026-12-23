@@ -84,6 +84,7 @@ object SongMetadataState {
             PlaylistSongSort.LISTENING_TIME -> listeningTimes
             PlaylistSongSort.MOST_PLAYED -> playCounts
             PlaylistSongSort.LAST_USED -> lastUsed
+            PlaylistSongSort.VIEWS -> SongViewCounts.values
             else -> null
         }
 

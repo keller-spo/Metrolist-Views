@@ -98,6 +98,7 @@ import com.metrolist.shared.generated.resources.playlist_direction_ascending
 import com.metrolist.shared.generated.resources.playlist_direction_descending
 import com.metrolist.shared.generated.resources.song_count
 import com.metrolist.shared.generated.resources.try_again
+import com.metrolist.shared.generated.resources.view_count_value
 import com.metrolist.shared.generated.resources.you
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
@@ -142,12 +143,14 @@ import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.GridCard
 import com.metrolist.shared.ui.components.ListCard
 import com.metrolist.shared.ui.components.ReorderMenu
+import com.metrolist.shared.ui.components.SongRowViews
 import com.metrolist.shared.ui.components.albumPlayOverlay
 import com.metrolist.shared.ui.components.isHiddenByAiLabel
 import com.metrolist.shared.ui.components.libraryArtwork
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.menuAnchorSemantics
 import com.metrolist.shared.ui.components.rememberItemPlayback
+import com.metrolist.shared.ui.components.rememberViewCount
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -165,6 +168,7 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.utils.containsNormalized
+import com.metrolist.shared.utils.formatViewCount
 import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.utils.normalizeForSearch
 import com.metrolist.shared.viewmodels.LibraryPresentation
@@ -1172,7 +1176,13 @@ private fun LibraryItem(
     val subtitle =
         when (item) {
             is SongItem -> {
-                item.artists.displayNames()
+                val artists = item.artists.displayNames()
+                val viewCount = if (isGridView) rememberViewCount(item) else null
+                if (viewCount == null) {
+                    artists
+                } else {
+                    "$artists • ${stringResource(Res.string.view_count_value, formatViewCount(viewCount))}"
+                }
             }
 
             is AlbumItem -> {
@@ -1259,6 +1269,7 @@ private fun LibraryItem(
                     isPlaying = isPlaying,
                 )
             }
+            if (item is SongItem) SongRowViews(item, Modifier.padding(end = 8.dp), isCurrent)
             if (isDownloaded) DownloadedCollectionIcon(Modifier.padding(horizontal = 8.dp))
             reorderHandle?.invoke(Modifier)
         }
