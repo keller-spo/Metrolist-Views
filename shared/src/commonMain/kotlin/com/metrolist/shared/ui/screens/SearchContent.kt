@@ -61,6 +61,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -102,8 +103,12 @@ import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.saved
+import com.metrolist.shared.generated.resources.search_check_more_results
 import com.metrolist.shared.generated.resources.search_load_more_failed
+import com.metrolist.shared.generated.resources.search_most_viewed
+import com.metrolist.shared.generated.resources.search_no_popular_results
 import com.metrolist.shared.generated.resources.search_online_failed
+import com.metrolist.shared.generated.resources.search_popular_only
 import com.metrolist.shared.generated.resources.song_type
 import com.metrolist.shared.generated.resources.youtube_request_failed
 import com.metrolist.shared.model.AlbumItem
@@ -134,6 +139,7 @@ import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.FittingText
 import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.PopupContent
@@ -174,6 +180,7 @@ import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.utils.monthlyAudienceText
+import com.metrolist.shared.utils.presentByViews
 import com.metrolist.shared.utils.withoutPlaybackCountLabel
 import com.metrolist.shared.viewmodels.SearchPresentation
 import com.metrolist.shared.viewmodels.SearchViewModel.SearchUiState
@@ -181,6 +188,9 @@ import com.metrolist.shared.viewmodels.searchPresentation
 import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.jetbrains.compose.resources.stringResource
+
+/** How many results to load before ranking them by views, since YouTube cannot sort search results itself. */
+private const val VIEWS_SCAN_SIZE = 100
 
 data class SearchContentText(
     val search: String,
@@ -1036,14 +1046,36 @@ private fun SearchResultsList(
     )
 
     val summaries = searchSummary?.summaries.orEmpty()
-    val filteredItems = filteredResults?.items.orEmpty()
+    val loadedItems = filteredResults?.items.orEmpty()
     val showingFilteredResults = selectedFilter != null && filteredResults != null
+    val supportsViews = selectedFilter == SearchFilter.SONG || selectedFilter == SearchFilter.VIDEO
+    val sortByViews = supportsViews && Settings.shared.searchSortByViews
+    val popularOnly = supportsViews && Settings.shared.searchPopularOnly
+    val rankingByViews = sortByViews || popularOnly
+    val filteredItems =
+        remember(loadedItems, sortByViews, popularOnly) { loadedItems.presentByViews(sortByViews, popularOnly) }
+    var viewsScanTarget by remember(uiState.query, selectedFilter) { mutableIntStateOf(VIEWS_SCAN_SIZE) }
+    val hasMoreResults = showingFilteredResults && filteredResults.continuation != null && !uiState.loadMoreFailed
+    val scanningForViews = rankingByViews && hasMoreResults && loadedItems.size < viewsScanTarget
     val allResultsEmpty = summaries.all { it.items.isEmpty() }
     val showNoResults =
         hasSearched && !isSearching && !uiState.searchFailed &&
-            if (showingFilteredResults) filteredItems.isEmpty() && filteredResults.continuation == null else allResultsEmpty
+            if (showingFilteredResults) loadedItems.isEmpty() && filteredResults.continuation == null else allResultsEmpty
 
-    LaunchedEffect(selectedFilter, filteredResults?.continuation, filteredItems.size, isLoadingMore, uiState.loadMoreFailed) {
+    LaunchedEffect(scanningForViews, filteredResults?.continuation, loadedItems.size, isSearching, isLoadingMore) {
+        if (scanningForViews && !isSearching && !isLoadingMore) onLoadMore()
+    }
+
+    LaunchedEffect(
+        selectedFilter,
+        filteredResults?.continuation,
+        loadedItems.size,
+        isLoadingMore,
+        uiState.loadMoreFailed,
+        rankingByViews,
+    ) {
+        // Loading at the end would reorder ranked results under the reader, so ranking loads in explicit batches.
+        if (rankingByViews) return@LaunchedEffect
         snapshotFlow {
             listState.layoutInfo.totalItemsCount > 0 && !listState.canScrollForward
         }.distinctUntilChanged().collect { atEnd ->
@@ -1098,6 +1130,14 @@ private fun SearchResultsList(
             }
         }
 
+        if (supportsViews) {
+            item(key = "search_views_chips") {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    SearchViewsChips(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth())
+                }
+            }
+        }
+
         if (isSearching) {
             item(key = "search_shimmer") {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -1141,7 +1181,12 @@ private fun SearchResultsList(
                 index,
                 item,
                 ->
-                "filtered_${item::class.simpleName}_${item.id}_$index"
+                // Ranked results are distinct and move as more load, so their keys must not depend on position.
+                if (rankingByViews) {
+                    "filtered_${item::class.simpleName}_${item.id}"
+                } else {
+                    "filtered_${item::class.simpleName}_${item.id}_$index"
+                }
             }, contentType = {
                 _,
                 item,
@@ -1183,7 +1228,30 @@ private fun SearchResultsList(
                     }
                 }
             }
-            if (isLoadingMore) {
+            if (popularOnly && filteredItems.isEmpty() && loadedItems.isNotEmpty() && !scanningForViews && !isLoadingMore) {
+                item(key = "filtered_results_no_popular") {
+                    Text(
+                        text = stringResource(Res.string.search_no_popular_results, loadedItems.size),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+            if (rankingByViews && hasMoreResults && !scanningForViews && !isLoadingMore) {
+                item(key = "filtered_results_check_more") {
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                        TextButton(
+                            onClick = { viewsScanTarget = loadedItems.size + VIEWS_SCAN_SIZE },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(stringResource(Res.string.search_check_more_results))
+                        }
+                    }
+                }
+            }
+            if (isLoadingMore || scanningForViews) {
                 item(key = "filtered_results_loading") {
                     Box(
                         modifier = Modifier.fillMaxWidth().height(80.dp),
@@ -1231,6 +1299,30 @@ private fun SearchResultsList(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SearchViewsChips(modifier: Modifier = Modifier) {
+    val settings = Settings.shared
+    Row(
+        modifier = modifier.padding(start = 18.dp, end = 18.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ExpressiveFilterChip(
+            selected = settings.searchSortByViews,
+            onClick = { settings.searchSortByViews = !settings.searchSortByViews },
+            label = {
+                Text(stringResource(Res.string.search_most_viewed), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            },
+        )
+        ExpressiveFilterChip(
+            selected = settings.searchPopularOnly,
+            onClick = { settings.searchPopularOnly = !settings.searchPopularOnly },
+            label = {
+                Text(stringResource(Res.string.search_popular_only), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            },
+        )
     }
 }
 

@@ -204,6 +204,8 @@ import com.metrolist.shared.constants.RemoteApiPortKey
 import com.metrolist.shared.constants.ReplaceSystemPreviousWithLikeKey
 import com.metrolist.shared.constants.ResumeOnBluetoothConnectKey
 import com.metrolist.shared.constants.ResumeOnOpenModeKey
+import com.metrolist.shared.constants.SearchPopularOnlyKey
+import com.metrolist.shared.constants.SearchSortByViewsKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
 import com.metrolist.shared.constants.SentryEnabledKey
 import com.metrolist.shared.constants.ShowBottomNavHomeKey
@@ -673,6 +675,8 @@ class Settings(
     var hideRecentSearches by preference(HideRecentSearchesKey, false)
     var searchHistory by preference("")
     var recentPlayedSearchSongsJson by preference(RecentPlayedSearchSongsJsonKey, "")
+    var searchSortByViews by preference(SearchSortByViewsKey, false)
+    var searchPopularOnly by preference(SearchPopularOnlyKey, false)
     var historyDuration by preference(30f)
     var historyPlaylistsEnabled by preference(HistoryPlaylistsEnabledKey, false)
     var ytmSync by preference(true)
