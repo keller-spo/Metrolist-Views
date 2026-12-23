@@ -55,12 +55,14 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.generated.resources.view_artist
+import com.metrolist.shared.generated.resources.view_count_value
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ExplicitBadge
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.animateMarquee
+import com.metrolist.shared.utils.formatViewCount
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
@@ -119,6 +121,7 @@ fun PlayerArtistLine(
     initialDelayMillis: Int = 3000,
     fallbackText: String = stringResource(Res.string.unknown_artist),
     isExplicit: Boolean = false,
+    viewCount: Long? = null,
 ) {
     Row(
         modifier = modifier,
@@ -147,6 +150,16 @@ fun PlayerArtistLine(
             fallbackText = fallbackText,
             modifier = Modifier.weight(1f, fill = false),
         )
+        // Outside the marquee, so a long artist list scrolls while the count stays in view.
+        if (viewCount != null) {
+            Text(
+                text = " \u00b7 ${stringResource(Res.string.view_count_value, formatViewCount(viewCount))}",
+                style = style,
+                color = color,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
 

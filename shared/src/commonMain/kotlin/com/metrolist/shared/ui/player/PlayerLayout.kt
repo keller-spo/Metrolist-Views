@@ -535,6 +535,7 @@ internal fun TabletPlayerContent(
 
                             PlayerArtistLine(
                                 artists = currentSong?.artists,
+                                viewCount = rememberViewCount(currentSong),
                                 onNavigateToArtist = onNavigateToArtist,
                                 iterations = if (LocalPlayerContentActive.current) 1 else 0,
                                 style = MaterialTheme.typography.titleMedium,
@@ -1189,6 +1190,7 @@ internal fun LandscapePlayerContent(
                 )
                 PlayerArtistLine(
                     artists = currentSong?.artists,
+                    viewCount = rememberViewCount(currentSong),
                     isExplicit = currentSong?.isExplicit == true,
                     onNavigateToArtist = onNavigateToArtist,
                     iterations = if (LocalPlayerContentActive.current) 1 else 0,
@@ -1669,6 +1671,7 @@ internal fun LandscapePlayerContent(
                                     )
                                     PlayerArtistLine(
                                         artists = currentSong?.artists,
+                                        viewCount = rememberViewCount(currentSong),
                                         isExplicit = currentSong?.isExplicit == true,
                                         onNavigateToArtist = onNavigateToArtist,
                                         iterations = if (LocalPlayerContentActive.current) 1 else 0,

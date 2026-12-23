@@ -184,6 +184,7 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.queueVerticalBlur
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.utils.POPULAR_VIEW_COUNT
 import com.metrolist.shared.utils.formatQueueDuration
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.delay
@@ -289,6 +290,8 @@ data class QueueTrack(
     val uniqueKey: String = id,
     val thumbnailAspectRatio: Float = 1f,
     val checkAiLabel: Boolean = false,
+    val viewCount: Long? = null,
+    val hasViews: Boolean = false,
 ) {
     val hiddenByAiLabel: Boolean get() = checkAiLabel && id in AiSongLabels.hiddenIds
 }
@@ -317,6 +320,8 @@ internal fun prepareQueueTracks(
             uniqueKey = entryKey.toString(),
             thumbnailAspectRatio = item.thumbnailAspectRatio,
             checkAiLabel = item.checkAiLabel,
+            viewCount = item.viewCount,
+            hasViews = item.hasViews,
         )
     }
 
@@ -1580,6 +1585,20 @@ private fun TrackItem(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+
+            rememberViewCount(track)?.let { viewCount ->
+                QueueTrackViews(
+                    viewCount = viewCount,
+                    countColor =
+                        if (viewCount >= POPULAR_VIEW_COUNT && !isActive && !isSelected && !isMoving) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            contentColor
+                        },
+                    labelColor = secondaryContentColor,
+                    modifier = Modifier.padding(start = 10.dp),
+                )
             }
 
             if (showSelectionCheckbox || isSelected) {

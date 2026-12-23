@@ -51,4 +51,4 @@ jobs:
           python3 scripts/collect_android_apks.py androidApp/build/outputs/apk/standard/debug dist "$version" debug
           gh release create "views-$version-$RUN" dist/*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --prerelease --title "Metrolist $version with views filter (build $RUN)" \
-            --notes "Unofficial personal build. Adds Most viewed and 100M+ views to song and video search."
+            --notes "Unofficial personal build. Shows views in the player and song list, and ranks search results by views."

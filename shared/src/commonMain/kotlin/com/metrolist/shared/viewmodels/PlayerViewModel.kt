@@ -75,6 +75,7 @@ import com.metrolist.shared.ui.theme.DefaultThemeColor
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.collectLatestWhileVisible
+import com.metrolist.shared.utils.parseViewCount
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -2224,6 +2225,8 @@ class PlayerViewModel(
         val thumbnailAspectRatio: Float = 1f,
         val musicVideoType: String? = null,
         val checkAiLabel: Boolean = false,
+        val viewCount: Long? = null,
+        val hasViews: Boolean = false,
     )
 
     private suspend fun SongItem.toQueueItemUiModel(isSuggested: Boolean): QueueItemUiModel =
@@ -2241,6 +2244,8 @@ class PlayerViewModel(
                 thumbnailAspectRatio = previewAspectRatio,
                 musicVideoType = musicVideoType,
                 checkAiLabel = !isLocal && !isUploaded && !isPodcast && !isUnavailable,
+                viewCount = parseViewCount(playCountText),
+                hasViews = !isLocal && !isUploaded && !isUnavailable,
             )
         }
 

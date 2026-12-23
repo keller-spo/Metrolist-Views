@@ -2841,6 +2841,7 @@ fun PlayerScreen(
                                                     )
                                                     PlayerArtistLine(
                                                         artists = displayedSong?.artists,
+                                                        viewCount = rememberViewCount(displayedSong),
                                                         isExplicit = displayedSong?.isExplicit == true,
                                                         onNavigateToArtist = onNavigateToArtist,
                                                         iterations = if (LocalPlayerContentActive.current) 1 else 0,

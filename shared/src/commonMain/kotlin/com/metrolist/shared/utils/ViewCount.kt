@@ -58,6 +58,20 @@ private fun parseViewNumber(
     return "${number.take(separator).filter(Char::isDigit)}.$fraction".toDouble()
 }
 
+/** Compact count such as "1.3B" or "124M", rounded down like YouTube so 99.9M never reads as 100M. */
+fun formatViewCount(count: Long): String {
+    val (unit, suffix) =
+        when {
+            count >= BILLION -> BILLION to "B"
+            count >= MILLION -> MILLION to "M"
+            count >= THOUSAND -> THOUSAND to "K"
+            else -> return count.toString()
+        }
+    val whole = count / unit
+    val tenth = count % unit * 10 / unit
+    return if (whole >= 10 || tenth == 0L) "$whole$suffix" else "$whole${localeDecimalSeparator()}$tenth$suffix"
+}
+
 /** Sorts or narrows search results by their view count. Results without a count sort last and are never popular. */
 fun List<YTItem>.presentByViews(
     sortByViews: Boolean,

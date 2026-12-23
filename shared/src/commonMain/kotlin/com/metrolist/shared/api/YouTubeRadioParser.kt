@@ -3,6 +3,7 @@ package com.metrolist.shared.api
 import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.RadioQueuePage
 import com.metrolist.shared.model.SongItem
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
@@ -12,6 +13,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 internal object YouTubeRadioParser {
+    private val releaseYearRegex = Regex("[0-9]{4}")
+
     internal fun parseRadioQueueResponse(response: JsonObject): RadioQueuePage {
         val tabs =
             response["contents"]
@@ -117,6 +120,14 @@ internal object YouTubeRadioParser {
         )
     }
 
+    /** Video bylines read "Artist • 12M views • 90K likes". Album tracks end in a release year instead, which is not a count. */
+    private fun JsonArray.viewCountText(): String? =
+        drop(1)
+            .map { it.jsonObject }
+            .filter { it["navigationEndpoint"] == null }
+            .mapNotNull { it["text"]?.jsonPrimitive?.contentOrNull?.trim() }
+            .firstOrNull { it.firstOrNull()?.isDigit() == true && !it.matches(releaseYearRegex) }
+
     internal fun parsePlaylistPanelItem(item: JsonObject): SongItem? {
         val renderer =
             item["playlistPanelVideoRenderer"]?.jsonObject
@@ -187,6 +198,7 @@ internal object YouTubeRadioParser {
             album = album,
             duration = durationSec,
             isExplicit = renderer.hasExplicitBadge(),
+            playCountText = longBylineRuns?.viewCountText(),
             musicVideoType =
                 renderer.musicVideoType() ?: item.musicVideoType() ?: title.inferredMusicVideoType(renderer.hasVideoThumbnail()),
             explicitness = renderer.hasExplicitBadge(),

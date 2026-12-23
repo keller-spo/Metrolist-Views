@@ -5549,6 +5549,8 @@
     <string name="youtube_request_failed">Could not load content from YouTube Music. Try again.</string>
     <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
+    <string name="view_count_value">%1$s views</string>
+    <string name="view_count_label">views</string>
     <string name="search_most_viewed">Most viewed</string>
     <string name="search_popular_only">100M+ views</string>
     <string name="search_no_popular_results">None of the first %1$d results has 100M views.</string>
